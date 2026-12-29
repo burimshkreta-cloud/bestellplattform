@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bodrum Online bestellen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one mobile column (max 720px) — brand header, mode switch, sticky category rail, menu list, floating basket bar; sheets for options, basket and order status.
+   Single committed dark look, taken from the printed Karte: chalkboard black, brush green, grill flame. */
+:root{
+  --bg:#141413; --chalk:#1d1d1b; --chalk-2:#272725; --line:#36352f;
+  --fg:#f3f1ea; --muted:#a9a69a;
+  --green:#9bbd2a; --green-ink:#141a03; --flame:#e0532f; --ok:#5cc489; --warn:#f0a440;
+  --display:"Anton",Impact,"Arial Narrow",sans-serif;
+  --body:"Figtree",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45;
+  background-image:radial-gradient(rgb(255 255 255/.025) 1px,transparent 1px);background-size:4px 4px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select,textarea{font:inherit;color:var(--fg)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+[hidden]{display:none!important}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+.hero{padding-block:22px 14px;display:flex;flex-direction:column;gap:10px}
+.logo{font-family:var(--display);font-size:clamp(40px,11vw,64px);line-height:.9;letter-spacing:.01em;text-transform:uppercase;margin:0}
+.logo span{display:block;font-size:.55em;color:var(--fg);opacity:.9}
+.flame{display:inline-block;width:.32em;height:.62em;border-radius:50% 50% 40% 40%/60% 60% 40% 40%;background:linear-gradient(var(--warn),var(--flame));margin-right:.12em;transform:translateY(-.06em)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--muted);font-size:14px}
+.pill{font-weight:700;font-size:13px;padding:4px 10px;border-radius:99px}
+.pill.open{background:rgb(92 196 137/.15);color:var(--ok)}
+.pill.closed{background:rgb(224 83 47/.18);color:var(--flame)}
+.brush{display:inline-block;background:var(--green);color:var(--green-ink);font-weight:800;padding:2px 12px;border-radius:3px 12px 4px 10px;transform:rotate(-1deg)}
+
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--chalk);padding:4px;border-radius:14px;border:1px solid var(--line)}
+.mode button{padding:12px;border-radius:10px;font-weight:700;color:var(--muted)}
+.mode button[aria-pressed="true"]{background:var(--green);color:var(--green-ink)}
+.where{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.where select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--chalk)}
+.where p{margin:0;font-size:13px;color:var(--muted)}
+
+.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgb(20 20 19/.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin-top:16px}
+.rail .wrap{display:flex;flex-direction:column;gap:8px;padding-block:10px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--chalk)}
+.search::placeholder{color:var(--muted)}
+.cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.cats::-webkit-scrollbar{display:none}
+.cats a{flex:none;padding:7px 12px;border-radius:99px;border:1px solid var(--line);color:var(--fg);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+.cats a.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+.menu{padding-block:8px 120px;display:flex;flex-direction:column;gap:26px}
+.sec h2{font-family:var(--display);font-weight:400;font-size:30px;letter-spacing:.02em;margin:0 0 4px;text-transform:uppercase}
+.sec h2 u{text-decoration:none;background:linear-gradient(transparent 55%,rgb(155 189 42/.55) 55%,rgb(155 189 42/.55) 92%,transparent 92%);padding:0 4px}
+.sec .sub{margin:0 0 8px;color:var(--muted);font-size:13px}
+.item{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 10px;text-align:left;padding:12px 4px;border-bottom:1px dashed var(--line);align-items:start}
+.item .no{font-family:var(--mono);font-size:13px;color:var(--muted);padding-top:2px}
+.item b{font-size:16px;font-weight:700}
+.item .d{grid-column:2;color:var(--green);font-size:13px;margin-top:-2px}
+.item .p{font-family:var(--mono);font-weight:700;white-space:nowrap}
+.item .add{grid-column:3;grid-row:2;justify-self:end;width:30px;height:30px;border-radius:50%;background:var(--green);color:var(--green-ink);font-weight:800;display:grid;place-items:center;font-size:18px;line-height:1}
+.item[disabled]{opacity:.4;cursor:not-allowed}
+.item[disabled] .add{background:var(--chalk-2);color:var(--muted);font-size:10px;width:auto;padding:0 8px;border-radius:99px}
+.item .incart{color:var(--green);font-weight:800;font-family:var(--mono);margin-right:4px}
+.empty{color:var(--muted);text-align:center;padding:30px}
+
+.bag{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(transparent,var(--bg) 35%)}
+.bag button{max-width:720px;margin:0 auto;width:100%;display:flex;align-items:center;gap:10px;background:var(--green);color:var(--green-ink);font-weight:800;font-size:16px;padding:15px 18px;border-radius:14px;box-shadow:0 8px 30px rgb(0 0 0/.5)}
+.bag .cnt{background:var(--green-ink);color:var(--green);border-radius:99px;min-width:26px;padding:2px 8px;font-family:var(--mono);font-size:14px}
+.bag .num{margin-left:auto}
+
+.sheet-bg{position:fixed;inset:0;background:rgb(0 0 0/.6);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--chalk);width:min(720px,100%);max-height:92%;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-bottom:0}
+.sh-h{padding:16px 18px 12px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:1px solid var(--line)}
+.sh-h h3{margin:0;font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:.02em;text-transform:uppercase;line-height:1.05}
+.sh-h p{margin:4px 0 0;color:var(--green);font-size:14px}
+.x{width:36px;height:36px;border-radius:50%;background:var(--chalk-2);font-size:18px;flex:none}
+.sh-b{overflow:auto;padding:14px 18px;display:flex;flex-direction:column;gap:16px}
+.sh-f{padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.grp h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:9px 13px;border-radius:10px;border:1.5px solid var(--line);font-weight:600;background:var(--bg)}
+.chip[aria-pressed="true"]{border-color:var(--green);background:var(--green);color:var(--green-ink)}
+.chip.neg[aria-pressed="true"]{border-color:var(--flame);background:var(--flame);color:#fff}
+.chip small{font-family:var(--mono);opacity:.8;margin-left:4px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:13px;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.field textarea{min-height:60px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stepper{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:12px;padding:4px;border:1px solid var(--line)}
+.stepper button{width:36px;height:36px;border-radius:9px;background:var(--chalk-2);font-weight:800;font-size:18px}
+.stepper span{min-width:24px;text-align:center}
+.cta{flex:1;background:var(--green);color:var(--green-ink);font-weight:800;font-size:16px;padding:15px;border-radius:14px;display:flex;justify-content:space-between;gap:8px}
+.cta[disabled]{opacity:.45;cursor:not-allowed}
+.ghost{padding:12px 14px;border-radius:12px;border:1px solid var(--line);font-weight:700}
+
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.line .n{font-weight:700}.line .n .no{font-family:var(--mono);color:var(--muted);margin-right:4px;font-weight:500}
+.line .o{grid-column:1;font-size:13px;color:var(--muted)}.line .o .ohne{color:var(--flame);font-weight:700}
+.line .q{grid-column:2;grid-row:2;justify-self:end;display:flex;gap:4px;align-items:center}
+.line .q button{width:28px;height:28px;border-radius:8px;background:var(--chalk-2);font-weight:800}
+.sum{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.sum div{display:flex;justify-content:space-between}
+.sum .t{font-size:18px;font-weight:800}
+.warn{padding:10px 12px;border-radius:10px;background:rgb(240 164 64/.14);border:1px solid rgb(240 164 64/.45);font-size:14px;font-weight:600}
+.err{color:var(--flame);font-size:13px;font-weight:600}
+.small{font-size:12px;color:var(--muted)}
+
+.status{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.big{font-family:var(--display);font-size:clamp(56px,18vw,96px);line-height:.9;color:var(--green)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0;color:var(--muted)}
+.steps li i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);margin-top:3px;justify-self:center}
+.steps li.done{color:var(--fg)}.steps li.done i{background:var(--green);border-color:var(--green)}
+.steps li.now{color:var(--fg);font-weight:700}.steps li.now i{border-color:var(--green);box-shadow:0 0 0 4px rgb(155 189 42/.25)}
+.steps li.bad{color:var(--flame);font-weight:700}.steps li.bad i{background:var(--flame);border-color:var(--flame)}
+.eta{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.eta .num{font-size:30px;font-weight:700;color:var(--green)}
+footer{color:var(--muted);font-size:12px;padding-block:10px 130px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:11px 16px;border-radius:12px;font-weight:700;z-index:40;max-width:calc(100% - 32px)}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
+</style>
+</head>
+<body>
+<header class="wrap hero">
+  <h1 class="logo"><i class="flame"></i>Bodrum<span>Grill-House</span></h1>
+  <div class="meta"><span id="openPill" class="pill">…</span><span>Kölner Str. 52, Mechernich-Kommern</span><span class="num">02443 90 21 38</span></div>
+  <div><span class="brush">Online bestellen · Abholen oder liefern lassen</span></div>
+  <div style="margin-top:6px">
+    <div class="mode" role="group" aria-label="Bestellart">
+      <button id="mAbhol" data-mode="abhol">Abholen</button>
+      <button id="mLiefer" data-mode="liefer">Liefern lassen</button>
+    </div>
+    <div class="where" id="where" hidden>
+      <select id="ort" aria-label="Lieferort"></select>
+      <p id="whereTxt">Liefergebühr 2,00 €. Mindestbestellwert hängt vom Ort ab (ohne Getränke).</p>
+    </div>
+  </div>
+</header>
+<nav class="rail" aria-label="Kategorien"><div class="wrap">
+  <input id="q" class="search" placeholder="Gericht oder Nummer suchen" autocomplete="off">
+  <div class="cats" id="cats"></div>
+</div></nav>
+<main class="wrap menu" id="menu"></main>
+<footer class="wrap">Bitte teilen Sie uns Allergien oder Unverträglichkeiten im Hinweisfeld mit. Allergene und Zusatzstoffe stehen in der gedruckten Karte. Demo-Version: Bestellungen landen nur in der Bodrum-Kasse auf diesem Gerät.</footer>
+<div class="bag" id="bag" hidden><button id="bagBtn"><span class="cnt" id="bagCnt">0</span>Warenkorb ansehen<span class="num" id="bagSum">0,00 €</span></button></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="data.js"></script>
+<script>
+/* ---------- Gemeinsamer Zustand mit der Kasse ---------- */
+let S=load()||seed();
+let bc=null;try{bc=new BroadcastChannel(KEY)}catch(e){}
+function saveShared(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(bc)try{bc.postMessage('sync')}catch(e){}}
+function refresh(){const n=load();if(n)S=n}
+const SHOP='bodrum-shop-v1';
+let me={mode:'abhol',ort:'',basket:[],name:'',tel:'',str:'',note:'',pay:'bar',when:'asap',last:null};
+try{const r=localStorage.getItem(SHOP);if(r)me={...me,...JSON.parse(r)}}catch(e){}
+function saveMe(){try{localStorage.setItem(SHOP,JSON.stringify(me))}catch(e){}}
+
+/* ---------- Öffnungszeiten laut Karte ---------- */
+// Mo–So 11:30–22:00, Dienstag Ruhetag (außer Feiertage). Lieferung 12:00–21:30.
+function hours(d,mode){ if(d.getDay()===2)return null; return mode==='liefer'?[12*60,21*60+30]:[11*60+30,22*60]; }
+function isOpen(now=new Date(),mode=me.mode){const h=hours(now,mode);if(!h)return false;const m=now.getHours()*60+now.getMinutes();return m>=h[0]&&m<h[1]-10}
+function slots(mode=me.mode){
+  const out=[],now=new Date(),lead=mode==='liefer'?45:20;
+  for(let day=0;day<3&&out.length<14;day++){
+    const d=new Date(now);d.setDate(d.getDate()+day);d.setHours(0,0,0,0);
+    const h=hours(d,mode);if(!h)continue;
+    for(let m=h[0];m<=h[1]-15&&out.length<14;m+=15){const t=new Date(d.getTime()+m*60000);if(t.getTime()>=now.getTime()+lead*60000)out.push(t.getTime())}
+  }
+  return out;
+}
+const fmtT=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+const fmtSlot=t=>{const d=new Date(t),today=new Date();const sameDay=d.toDateString()===today.toDateString();const tm=new Date(today);tm.setDate(tm.getDate()+1);
+  return(sameDay?'Heute':d.toDateString()===tm.toDateString()?'Morgen':d.toLocaleDateString('de-DE',{weekday:'long'}))+', '+fmtT(t)+' Uhr'};
+
+/* ---------- Rendering ---------- */
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2400)}
+let query='';
+function itemsFor(cat){const q=query.trim().toLowerCase();return S.menu.filter(p=>q?(p.no.toLowerCase()===q||(p.name+' '+p.desc).toLowerCase().includes(q)):p.cat===cat)}
+function renderTop(){
+  const open=isOpen();const p=$('#openPill');p.className='pill '+(open?'open':'closed');
+  const h=hours(new Date(),me.mode);
+  p.textContent=open?`Geöffnet · ${me.mode==='liefer'?'Lieferung':'Abholung'} bis ${me.mode==='liefer'?'21:30':'22:00'}`:(h?'Gerade geschlossen · Vorbestellen möglich':'Heute Ruhetag · Vorbestellen möglich');
+  $('#mAbhol').setAttribute('aria-pressed',me.mode==='abhol');$('#mLiefer').setAttribute('aria-pressed',me.mode==='liefer');
+  $('#where').hidden=me.mode!=='liefer';
+  const sel=$('#ort');if(!sel.options.length){sel.innerHTML='<option value="">Wohin liefern wir? Ort wählen …</option>'+[25,30,35,40].map(m=>`<optgroup label="Mindestbestellwert ${m} €">${ZONES.filter(z=>z.min===m).map(z=>`<option>${esc(z.ort)}</option>`).join('')}</optgroup>`).join('')}
+  sel.value=me.ort;
+  $('#whereTxt').textContent=me.ort?`Liefergebühr 2,00 € · Mindestbestellwert in ${me.ort}: ${EUR(zoneMin(me.ort))} (ohne Getränke)`:'Liefergebühr 2,00 €. Mindestbestellwert hängt vom Ort ab (ohne Getränke).';
+}
+function renderMenu(){
+  const q=query.trim();
+  $('#cats').innerHTML=q?'':CATS.map(c=>`<a href="#c-${CATS.indexOf(c)}" data-cat="${CATS.indexOf(c)}">${esc(c)}</a>`).join('');
+  const inCart=id=>me.basket.filter(l=>l.pid===id).reduce((s,l)=>s+l.qty,0);
+  const row=p=>{const n=inCart(p.id);return`<button class="item" data-id="${p.id}" ${p.avail?'':'disabled'}>
+    <span class="no">${esc(p.no)}</span><b>${n?`<span class="incart">${n}×</span>`:''}${esc(p.name)}</b><span class="p">${EUR(p.price)}</span>
+    ${p.desc?`<span class="d">${esc(p.desc)}</span>`:''}<span class="add" aria-hidden="true">${p.avail?'+':'Ausverkauft'}</span></button>`};
+  if(q){const list=itemsFor();$('#menu').innerHTML=list.length?`<section class="sec"><h2><u>Treffer</u></h2>${list.map(row).join('')}</section>`:`<div class="empty">Nichts gefunden für „${esc(q)}“.</div>`;}
+  else $('#menu').innerHTML=CATS.map((c,i)=>{const list=itemsFor(c);const sub={Pizza:'Alle Pizzen 30 cm mit Tomatensauce, Gouda & Oregano. Jede weitere Zutat 0,50 €; Krabben, Mozzarella oder Drehspießfleisch 1,50 €.',Grill:'Zu jedem Grillgericht Pommes oder Reis und ein Beilagensalat.',Schnitzel:'Alle Schnitzel mit gemischtem Salat & Pommes, auch als Pute.',Nudeln:'Wahlweise Spaghetti, Penne oder Tortellini. Überbacken +1,00 €.',Burger:'Alle Burger mit Blattsalat, Gurken, Tomaten & Zwiebeln.','Drehspieß':'Hähnchen- oder Kalbfleisch.',Getränke:'inkl. Pfand'}[c];
+    return`<section class="sec" id="c-${i}"><h2><u>${esc(c)}</u></h2>${sub?`<p class="sub">${esc(sub)}</p>`:''}${list.map(row).join('')}</section>`}).join('');
+  renderBag();
+}
+const subTotal=()=>me.basket.reduce((s,l)=>s+l.price*l.qty,0);
+const minBase=()=>me.basket.filter(l=>!NO_MIN.includes(l.cat)).reduce((s,l)=>s+l.price*l.qty,0);
+const fee=()=>me.mode==='liefer'&&me.basket.length?FEE:0;
+function renderBag(){const n=me.basket.reduce((s,l)=>s+l.qty,0);$('#bag').hidden=!n||!!document.querySelector('.sheet-bg');$('#bagCnt').textContent=n;$('#bagSum').textContent=EUR(subTotal()+fee())}
+function optsTxt(l){const parts=[];for(const k in l.sel){const g=G[k],v=l.sel[k];if(!g)continue;if(g.one){parts.push(esc(v));continue}if(!v.length)continue;
+  parts.push(g.neg?'<span class="ohne">ohne '+v.map(esc).join(', ')+'</span>':(k==='wunsch'||k==='pwunsch'||k==='party'?'':'+ ')+v.map(esc).join(', '))}
+  if(l.note)parts.push('„'+esc(l.note)+'“');return parts.join(' · ')}
+
+/* ---------- Sheets ---------- */
+function sheet(build,onClick,extra={}){
+  const bg=document.createElement('div');bg.className='sheet-bg';
+  const draw=()=>{bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${build()}</div>`;extra.after&&extra.after(bg)};
+  const close=()=>{bg.remove();renderBag();document.body.style.overflow=''};
+  bg.addEventListener('click',e=>{if(e.target===bg){close();return}const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.x!==undefined){close();return}onClick(b,draw,close)});
+  extra.input&&bg.addEventListener('input',e=>extra.input(e,draw));
+  extra.change&&bg.addEventListener('change',e=>extra.change(e,draw));
+  bg.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  draw();document.body.appendChild(bg);document.body.style.overflow='hidden';$('#bag').hidden=true;
+  return{draw,close};
+}
+function openItem(p){
+  const groups=MT[p.mods];const sel=defSel(p);let note='',qty=1;
+  sheet(()=>`<div class="sh-h"><div><h3>${esc(p.no)} · ${esc(p.name)}</h3>${p.desc?`<p>${esc(p.desc)}</p>`:''}</div><button class="x" data-x aria-label="Schließen">✕</button></div>
+    <div class="sh-b">${groups.map(k=>{const g=G[k];return`<div class="grp"><h4>${esc(g.label)}</h4><div class="chips">${g.opts.map(([n,pr])=>{const on=g.one?sel[k]===n:sel[k].includes(n);
+      return`<button class="chip ${g.neg?'neg':''}" data-g="${k}" data-v="${esc(n)}" aria-pressed="${on}">${g.neg?'ohne ':''}${esc(n)}${pr?`<small>+${EUR(pr)}</small>`:''}</button>`}).join('')}</div></div>`}).join('')}
+      <div class="field"><label for="iNote">Wunsch zum Gericht (optional)</label><input id="iNote" value="${esc(note)}" placeholder="z. B. gut durch, Soße extra" autocomplete="off"></div></div>
+    <div class="sh-f"><div class="stepper"><button data-q="-1" aria-label="Weniger">−</button><span class="num">${qty}</span><button data-q="1" aria-label="Mehr">+</button></div>
+      <button class="cta" data-ok><span>Hinzufügen</span><span class="num">${EUR((p.price+selPrice(sel))*qty)}</span></button></div>`,
+  (b,draw,close)=>{
+    if(b.dataset.q){qty=Math.max(1,qty+ +b.dataset.q);draw();return}
+    if(b.dataset.ok!==undefined){const l=mkLine(p,JSON.parse(JSON.stringify(sel)),qty,note.trim());const key=x=>x.pid+JSON.stringify(x.sel)+x.note;const ex=me.basket.find(x=>key(x)===key(l));ex?ex.qty+=qty:me.basket.push(l);saveMe();close();renderMenu();toast(`${qty}× ${p.name} im Warenkorb`);return}
+    const k=b.dataset.g,v=b.dataset.v;if(!k)return;if(G[k].one)sel[k]=v;else{const a=sel[k],i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v)}draw();
+  },{input:e=>{if(e.target.id==='iNote')note=e.target.value}});
+}
+function problems(){
+  const p=[];
+  if(!me.basket.length)p.push('Der Warenkorb ist leer.');
+  if(!me.name.trim())p.push('Bitte Ihren Namen angeben.');
+  if(me.tel.replace(/\D/g,'').length<6)p.push('Bitte eine Telefonnummer angeben, falls wir Rückfragen haben.');
+  if(me.mode==='liefer'){
+    if(!me.ort)p.push('Bitte den Lieferort wählen.');
+    if(!me.str.trim())p.push('Bitte Straße und Hausnummer angeben.');
+    if(me.ort&&minBase()<zoneMin(me.ort))p.push(`Mindestbestellwert für ${me.ort}: ${EUR(zoneMin(me.ort))} ohne Getränke. Es fehlen noch ${EUR(zoneMin(me.ort)-minBase())}.`);
+  }
+  if(me.when==='asap'&&!isOpen())p.push('Wir haben gerade geschlossen. Bitte eine Uhrzeit wählen.');
+  return p;
+}
+function openBasket(){
+  let tried=false;
+  const s=sheet(()=>{
+    const sl=slots();if(me.when!=='asap'&&!sl.includes(+me.when))me.when=isOpen()?'asap':(sl[0]||'asap');
+    const pr=problems();
+    return`<div class="sh-h"><div><h3>Ihre Bestellung</h3><p>${me.mode==='liefer'?'Lieferung'+(me.ort?' nach '+esc(me.ort):''):'Abholung · Kölner Str. 52, Kommern'}</p></div><button class="x" data-x aria-label="Schließen">✕</button></div>
+    <div class="sh-b">
+      <div>${me.basket.length?me.basket.map((l,i)=>`<div class="line"><div class="n"><span class="no">${esc(l.no)}</span>${esc(l.name)}</div><div class="num">${EUR(l.price*l.qty)}</div>
+        <div class="o">${optsTxt(l)}</div><div class="q"><button data-d="${i}" aria-label="Weniger">−</button><span class="num">${l.qty}</span><button data-i="${i}" aria-label="Mehr">+</button></div></div>`).join(''):'<div class="empty">Noch nichts ausgewählt.</div>'}</div>
+      <div class="sum"><div><span>Zwischensumme</span><span class="num">${EUR(subTotal())}</span></div>${fee()?`<div><span>Liefergebühr</span><span class="num">${EUR(fee())}</span></div>`:''}<div class="t"><span>Gesamt</span><span class="num">${EUR(subTotal()+fee())}</span></div></div>
+      <div class="mode" role="group" aria-label="Bestellart"><button data-mode="abhol" aria-pressed="${me.mode==='abhol'}">Abholen</button><button data-mode="liefer" aria-pressed="${me.mode==='liefer'}">Liefern lassen</button></div>
+      <div class="two"><div class="field"><label for="fName">Name</label><input id="fName" value="${esc(me.name)}" autocomplete="name"></div>
+        <div class="field"><label for="fTel">Telefon</label><input id="fTel" inputmode="tel" value="${esc(me.tel)}" autocomplete="tel"></div></div>
+      ${me.mode==='liefer'?`<div class="field"><label for="fStr">Straße und Hausnummer</label><input id="fStr" value="${esc(me.str)}" autocomplete="street-address"></div>
+        <div class="field"><label for="fOrt">Ort</label><select id="fOrt">${$('#ort').innerHTML}</select></div>`:''}
+      <div class="field"><label for="fWhen">Wann?</label><select id="fWhen">${isOpen()?`<option value="asap" ${me.when==='asap'?'selected':''}>So schnell wie möglich</option>`:''}${sl.map(t=>`<option value="${t}" ${+me.when===t?'selected':''}>${fmtSlot(t)}</option>`).join('')}</select></div>
+      <div class="field"><label>Zahlung bei ${me.mode==='liefer'?'Lieferung':'Abholung'}</label><div class="chips"><button class="chip" data-pay="bar" aria-pressed="${me.pay==='bar'}">Bar</button><button class="chip" data-pay="karte" aria-pressed="${me.pay==='karte'}">EC- / Kreditkarte</button></div></div>
+      <div class="field"><label for="fNote">Hinweis (Allergien, Klingel, Etage …)</label><textarea id="fNote">${esc(me.note)}</textarea></div>
+      ${tried&&pr.length?`<div class="warn">${pr.map(esc).join('<br>')}</div>`:(me.mode==='liefer'&&me.ort&&minBase()<zoneMin(me.ort)?`<div class="warn">Noch ${EUR(zoneMin(me.ort)-minBase())} bis zum Mindestbestellwert für ${esc(me.ort)}.</div>`:'')}
+      <p class="small">Mit dem Absenden bestellen Sie zahlungspflichtig. Bezahlt wird bei ${me.mode==='liefer'?'der Lieferung':'der Abholung'}.</p>
+    </div>
+    <div class="sh-f"><button class="cta" data-send ${me.basket.length?'':'disabled'}><span>Zahlungspflichtig bestellen</span><span class="num">${EUR(subTotal()+fee())}</span></button></div>`},
+  (b,draw,close)=>{
+    if(b.dataset.d!==undefined){const l=me.basket[+b.dataset.d];if(--l.qty<1)me.basket.splice(+b.dataset.d,1);saveMe();draw();renderMenu();return}
+    if(b.dataset.i!==undefined){me.basket[+b.dataset.i].qty++;saveMe();draw();return}
+    if(b.dataset.mode){me.mode=b.dataset.mode;saveMe();renderTop();draw();return}
+    if(b.dataset.pay){me.pay=b.dataset.pay;saveMe();draw();return}
+    if(b.dataset.send!==undefined){tried=true;if(problems().length){draw();const w=document.querySelector('.sheet .warn');w&&w.scrollIntoView({block:'center'});return}send();close();return}
+  },{
+    input:e=>{const m={fName:'name',fTel:'tel',fStr:'str',fNote:'note'}[e.target.id];if(m){me[m]=e.target.value;saveMe()}},
+    change:(e,draw)=>{if(e.target.id==='fOrt'){me.ort=e.target.value;saveMe();renderTop();draw()}if(e.target.id==='fWhen'){me.when=e.target.value==='asap'?'asap':+e.target.value;saveMe()}},
+    after:bg=>{const o=bg.querySelector('#fOrt');if(o)o.value=me.ort}
+  });
+}
+function send(){
+  refresh();
+  const sub=subTotal(),f=fee();
+  const o={id:'o'+Date.now(),no:S.nextNo++,created:Date.now(),readyAt:null,status:'eingang',source:'online',type:me.mode,pay:'offen',payHint:me.pay,
+    wish:me.when==='asap'?null:+me.when,items:me.basket.map(l=>({...l})),done:[],sub,fee:f,total:sub+f,
+    name:me.name.trim(),tel:me.tel.trim(),str:me.mode==='liefer'?me.str.trim():'',ort:me.mode==='liefer'?me.ort:'',note:me.note.trim()};
+  S.orders.push(o);saveShared();
+  me.last=o.id;me.basket=[];me.note='';me.when='asap';saveMe();renderMenu();openStatus();
+}
+
+/* ---------- Bestellstatus (live aus der Kasse) ---------- */
+let statusSheet=null;
+function openStatus(){
+  statusSheet=sheet(()=>{
+    refresh();const o=S.orders.find(x=>x.id===me.last);
+    if(!o)return`<div class="sh-h"><h3>Bestellung</h3><button class="x" data-x aria-label="Schließen">✕</button></div><div class="sh-b"><p>Diese Bestellung wurde nicht gefunden.</p></div>`;
+    const liefer=o.type==='liefer',st=o.status;
+    const stage={eingang:0,neu:1,fertig:2,unterwegs:3,abgeholt:3,abgelehnt:-1}[st];
+    const steps=liefer?['Bestellung gesendet','Vom Restaurant angenommen','Fertig, Fahrer holt ab','Unterwegs zu Ihnen']:['Bestellung gesendet','Vom Restaurant angenommen','Abholbereit','Abgeholt'];
+    const etaTxt=o.eta?fmtT(o.eta):o.wish?fmtT(o.wish):null;
+    return`<div class="sh-h"><div><h3>${st==='abgelehnt'?'Leider abgelehnt':st==='fertig'&&!liefer?'Ihre Bestellung ist fertig':st==='unterwegs'?'Unterwegs zu Ihnen':st==='eingang'?'Danke, '+esc(o.name.split(' ')[0])+'!':'In Zubereitung'}</h3><p>${liefer?'Lieferung nach '+esc(o.ort):'Abholung · Kölner Str. 52, Kommern'}</p></div><button class="x" data-x aria-label="Schließen">✕</button></div>
+    <div class="sh-b status">
+      <div><span class="small">Ihre Bestellnummer</span><div class="big num">${o.no}</div></div>
+      ${st==='abgelehnt'?`<div class="warn">Das Restaurant kann diese Bestellung gerade nicht annehmen. Bitte rufen Sie an: 02443 90 21 38.</div>`:
+       st==='eingang'?`<div class="eta"><span>Wartet auf Bestätigung</span><span class="small">meist unter 2 Minuten</span></div>`:
+       etaTxt&&stage<2?`<div class="eta"><span>${liefer?'Lieferung ca.':'Abholbereit ca.'}</span><span class="num">${etaTxt} Uhr</span></div>`:
+       st==='fertig'&&!liefer?`<div class="eta"><span>Bitte an der Theke Nummer ${o.no} nennen</span></div>`:''}
+      <ol class="steps">${st==='abgelehnt'?`<li class="done"><i></i>Bestellung gesendet</li><li class="bad"><i></i>Abgelehnt</li>`:steps.map((t,i)=>`<li class="${i<stage||(i===stage&&stage===3)?'done':i===stage?'now':''}"><i></i>${t}</li>`).join('')}</ol>
+      <div class="sum">${o.items.map(l=>`<div><span>${l.qty}× ${esc(l.no)} ${esc(l.name)}</span><span class="num">${EUR(l.price*l.qty)}</span></div>`).join('')}${o.fee?`<div><span>Liefergebühr</span><span class="num">${EUR(o.fee)}</span></div>`:''}<div class="t"><span>Gesamt · ${o.payHint==='karte'?'Karte':'bar'}</span><span class="num">${EUR(o.total)}</span></div></div>
+      <p class="small">Diese Seite aktualisiert sich von selbst, sobald das Restaurant etwas ändert.</p>
+    </div>
+    <div class="sh-f"><button class="ghost" data-x style="flex:1">Weiter stöbern</button></div>`},()=>{});
+}
+function liveUpdate(){if(statusSheet&&document.querySelector('.sheet-bg')&&document.querySelector('.status'))statusSheet.draw();refresh();}
+if(bc)bc.onmessage=()=>{refresh();liveUpdate();renderMenu()};
+setInterval(liveUpdate,5000);
+
+/* ---------- Events ---------- */
+document.addEventListener('click',e=>{
+  if(e.target.closest('.sheet-bg'))return;
+  const m=e.target.closest('[data-mode]');if(m){me.mode=m.dataset.mode;saveMe();renderTop();renderBag();return}
+  const it=e.target.closest('.item');if(it&&!it.disabled){openItem(S.menu.find(p=>p.id===it.dataset.id));return}
+  if(e.target.closest('#bagBtn'))openBasket();
+});
+$('#ort').addEventListener('change',e=>{me.ort=e.target.value;saveMe();renderTop()});
+$('#q').addEventListener('input',e=>{query=e.target.value;renderMenu()});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const p=S.menu.find(x=>x.no.toLowerCase()===query.trim().toLowerCase());if(p&&p.avail){openItem(p)}}});
+// Kategorie-Rail markiert den sichtbaren Abschnitt
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const i=en.target.id.slice(2);document.querySelectorAll('.cats a').forEach(a=>a.classList.toggle('on',a.dataset.cat===i));const a=document.querySelector(`.cats a[data-cat="${i}"]`);a&&a.scrollIntoView({inline:'center',block:'nearest'})}})},{rootMargin:'-140px 0px -60% 0px'}):null;
+const _rm=renderMenu;renderMenu=function(){_rm();if(io){io.disconnect();document.querySelectorAll('.sec[id]').forEach(s=>io.observe(s))}};
+$('#cats').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const s=document.getElementById('c-'+a.dataset.cat);if(s){const y=s.getBoundingClientRect().top+scrollY-120;scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}});
+
+renderTop();renderMenu();
+if(me.last){const o=S.orders.find(x=>x.id===me.last);if(o&&!['abgeholt','unterwegs','abgelehnt'].includes(o.status))openStatus()}
+setInterval(renderTop,60000);
+</script>
+</body>
+</html>

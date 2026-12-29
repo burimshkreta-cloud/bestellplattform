@@ -1,26 +1,80 @@
 @import "tailwindcss";
 
+/* Design tokens. Shops override --brand per restaurant. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f4f3ef;
+  --surface: #ffffff;
+  --surface-2: #ecebe5;
+  --line: #d9d7ce;
+  --fg: #1b201d;
+  --muted: #5d655f;
+  --brand: #9bbd2a;
+  --brand-ink: #15190a;
+  --ok: #2f8a57; --ok-soft: #dcefe3;
+  --warn: #b86e07; --warn-soft: #fbe9cc;
+  --bad: #c23b2b; --bad-soft: #f7ddd8;
+  --info: #2f6fb0; --info-soft: #dbe7f5;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121513; --surface: #1b1f1c; --surface-2: #262b27; --line: #363d38;
+    --fg: #eef0eb; --muted: #9ca69f;
+    --ok: #5cc489; --ok-soft: #173826; --warn: #f0a440; --warn-soft: #3e2c10;
+    --bad: #f07264; --bad-soft: #401b17; --info: #7ab2ec; --info-soft: #17293d;
+    color-scheme: dark;
+  }
+}
+.kds-dark {
+  --bg: #0f1211; --surface: #1a1e1c; --surface-2: #252a27; --line: #343c37; --fg: #f1f3ee; --muted: #a2aca5;
+  --ok: #5cc489; --ok-soft: #173826; --warn: #f0a440; --warn-soft: #3e2c10; --bad: #f07264; --bad-soft: #401b17;
+  --info: #7ab2ec; --info-soft: #17293d; color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-ok: var(--ok); --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn); --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad); --color-bad-soft: var(--bad-soft);
+  --color-info: var(--info); --color-info-soft: var(--info-soft);
+  --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; }
+h1, h2, h3 { text-wrap: balance; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+/* Primitives (in the components layer so Tailwind utilities can override them) */
+@layer components {
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .6rem 1rem; border-radius: 12px; font-weight: 700; background: var(--surface-2); color: var(--fg); transition: transform .06s; }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-brand { background: var(--brand); color: var(--brand-ink); }
+.btn-ok { background: var(--ok); color: #fff; }
+.btn-bad { background: var(--bad); color: #fff; }
+.btn-ghost { background: transparent; border: 1px solid var(--line); }
+.btn-sm { min-height: 36px; padding: .4rem .75rem; font-size: .875rem; border-radius: 10px; }
+.input { width: 100%; min-height: 44px; padding: .6rem .8rem; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.label { font-size: .8125rem; font-weight: 600; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.chip { display: inline-flex; align-items: center; gap: .25rem; min-height: 40px; padding: .45rem .8rem; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 600; }
+.chip[aria-pressed="true"] { border-color: var(--fg); background: var(--fg); color: var(--bg); }
+.chip.neg[aria-pressed="true"] { border-color: var(--bad); background: var(--bad); color: #fff; }
+.pill { display: inline-flex; align-items: center; gap: .3rem; font-size: .75rem; font-weight: 700; padding: .15rem .55rem; border-radius: 999px; }
+.eyebrow { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--muted); }
+
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
