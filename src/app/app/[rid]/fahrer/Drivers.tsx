@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigation, MapPin } from 'lucide-react';
 import { supabaseBrowser } from '@/lib/supabase/browser';
-import { useLiveOrders, useTick } from '@/components/dash/useLiveOrders';
+import { useLiveOrders, useTick, useWakeLock } from '@/components/dash/useLiveOrders';
+import InstallApp from '@/components/dash/InstallApp';
 import { PayLine, minsSince } from '@/components/dash/orderBits';
 import type { Role } from '@/lib/types';
 
@@ -37,6 +38,7 @@ export default function Drivers({ rid, role, me, userId, drivers }: { rid: strin
         <h1 className="font-display text-2xl font-extrabold">{isDriver ? 'Meine Touren' : 'Fahrer & Lieferungen'}</h1>
         <ShareLocation rid={rid} userId={userId} active={mine.some(o => o.status === 'out_for_delivery' && o.driver_id === me)} />
       </div>
+      {isDriver && <InstallApp />}
       {msg && <p role="alert" className="rounded-xl bg-bad-soft p-3 font-semibold text-bad">{msg}</p>}
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {mine.map(o => {
@@ -99,8 +101,12 @@ function ShareLocation({ rid, userId, active }: { rid: string; userId: string; a
   return (
     <div className="ml-auto flex flex-wrap items-center gap-2">
       <button className={`btn btn-sm ${on ? 'btn-ok' : active ? 'btn-brand' : 'btn-ghost'}`} onClick={toggle}><MapPin size={14} />{on ? 'Live-Standort an' : 'Live-Standort teilen'}</button>
+      {on && <KeepAwake />}
       {state && <span className="text-xs text-muted">{state}</span>}
       {!on && active && <span className="text-xs font-semibold text-warn">Kunde sieht den Fahrer erst mit Live-Standort</span>}
     </div>
   );
 }
+
+/** Keeps the screen on while the live location is shared (GPS stops when the screen locks). */
+function KeepAwake() { useWakeLock(); return null; }

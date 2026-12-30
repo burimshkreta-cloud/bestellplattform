@@ -10,3 +10,4 @@
 - E2E tests with Playwright against a Supabase branch.
 - RLS test suite as SQL (pgTAP) in CI.
 - Custom domain per restaurant (field `custom_domain` + middleware exist; Netlify domain alias still manual).
+- Native Fahrer-App (Capacitor/Expo) für GPS im Hintergrund, Push bei neuer Tour.

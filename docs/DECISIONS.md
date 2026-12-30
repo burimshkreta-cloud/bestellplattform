@@ -10,3 +10,9 @@
 - **Auto-reject** in `pg_cron` (every minute); refunds and subscription suspension in the Netlify scheduled function (`/api/cron`, every 5 min) because they need Stripe.
 - **Sign-up creates a confirmed account** (no e-mail confirmation step) so owners can start immediately; rate-limited to 3 per IP and hour.
 - **Unlaunched shops** (`setup_complete = false`) accept orders for testing but show a preview banner and are `noindex`.
+
+## 2026-12-31 – Dashboard als installierbare Web-App (PWA)
+- Manifest `/app.webmanifest` (scope `/app`) nur auf Dashboard-Seiten verlinkt; Shops bleiben normale Websites.
+- Kein Service Worker / Offline-Modus: Bestellungen brauchen ohnehin Netz.
+- Fahrer-Seite: Installieren-Hinweis (Android-Prompt, iOS-Anleitung) und Wake-Lock, solange der Live-Standort geteilt wird.
+- Grenze: Im Browser stoppt GPS bei gesperrtem Bildschirm oder App-Wechsel. Echte Hintergrund-Ortung nur mit nativer App (Backlog).
