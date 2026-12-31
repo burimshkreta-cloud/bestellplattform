@@ -46,7 +46,7 @@ export async function middleware(req: NextRequest) {
       },
     });
     const { data } = await supabase.auth.getUser();
-    const open = ['/app/login', '/app/registrieren', '/app/passwort'];
+    const open = ['/app/login', '/app/registrieren', '/app/passwort', '/app/auth'];
     if (!data.user && !open.some(p => path.startsWith(p))) {
       const r = url.clone(); r.pathname = '/app/login'; r.searchParams.set('weiter', path);
       return NextResponse.redirect(r);

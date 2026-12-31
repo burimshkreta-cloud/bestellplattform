@@ -5,6 +5,7 @@ import { requireMember } from '@/lib/auth';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { SITE_URL } from '@/lib/env';
 
+const inviteRedirect = `${SITE_URL}/app/auth/bestaetigen?weiter=/app/passwort`;
 const Role = z.enum(['owner', 'manager', 'staff', 'kitchen', 'driver']);
 
 /** Invites a person by e-mail (or adds an existing user) to the restaurant. Optional password for shared kitchen tablets. */
@@ -16,14 +17,22 @@ export async function inviteMember(rid: string, raw: { email: string; name: stri
   const admin = supabaseAdmin();
   let userId: string | undefined;
   const { data: list } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-  userId = list?.users.find(u => u.email?.toLowerCase() === email)?.id;
+  const existing = list?.users.find(u => u.email?.toLowerCase() === email);
+  userId = existing?.id;
+  let resent = false;
+  if (existing && !existing.last_sign_in_at && !password) {
+    // Invited before but never signed in (e.g. old or broken link): send the invitation again.
+    const { error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: inviteRedirect, data: { name } });
+    if (error) return { error: 'Einladung konnte nicht erneut gesendet werden: ' + error.message };
+    resent = true;
+  }
   if (!userId) {
     if (password) {
       const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { name } });
       if (error) return { error: 'Konto konnte nicht angelegt werden: ' + error.message };
       userId = data.user.id;
     } else {
-      const { data, error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: `${SITE_URL}/app/auth/callback?weiter=/app/passwort`, data: { name } });
+      const { data, error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: inviteRedirect, data: { name } });
       if (error) return { error: 'Einladung konnte nicht gesendet werden: ' + error.message };
       userId = data.user.id;
     }
@@ -31,7 +40,7 @@ export async function inviteMember(rid: string, raw: { email: string; name: stri
   const { error } = await admin.from('memberships').upsert({ user_id: userId, restaurant_id: rid, role, display_name: name || null }, { onConflict: 'user_id,restaurant_id' });
   if (error) return { error: error.message };
   revalidatePath(`/app/${rid}/team`);
-  return { ok: password ? 'Konto angelegt. Anmeldung mit E-Mail und Passwort.' : 'Einladung per E-Mail gesendet.' };
+  return { ok: password ? 'Konto angelegt. Anmeldung mit E-Mail und Passwort.' : resent ? 'Einladung erneut gesendet.' : existing ? 'Zum Restaurant hinzugefügt. Anmeldung mit dem bestehenden Konto.' : 'Einladung per E-Mail gesendet.' };
 }
 
 export async function updateMember(rid: string, membershipId: string, role: string | null) {
