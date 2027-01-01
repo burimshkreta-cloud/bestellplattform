@@ -77,11 +77,12 @@ export default function MenuEditor({ rid, canEdit, initial }: { rid: string; can
   }
 
   function exportCsv() {
-    const rows = [['number', 'category', 'name', 'description', 'price', 'station', 'allergens', 'additives', 'modifier_groups', 'active']];
+    const rows = [['number', 'category', 'name', 'description', 'price', 'station', 'allergens', 'additives', 'modifier_groups', 'active', 'popular', 'content', 'unit', 'deposit', 'deposit_type']];
     for (const i of d.items) {
       const c = d.cats.find(x => x.id === i.category_id);
       rows.push([i.number, c?.name ?? '', i.name, i.description ?? '', (i.price_cents / 100).toFixed(2).replace('.', ','), i.station ?? '', i.allergens.join(' '), i.additives.join(' '),
-        d.links.filter(l => l.item_id === i.id).map(l => d.groups.find(g => g.id === l.group_id)?.internal_name ?? d.groups.find(g => g.id === l.group_id)?.name).join('|'), i.active ? '1' : '0']);
+        d.links.filter(l => l.item_id === i.id).map(l => d.groups.find(g => g.id === l.group_id)?.internal_name ?? d.groups.find(g => g.id === l.group_id)?.name).join('|'), i.active ? '1' : '0',
+        i.is_popular ? '1' : '0', i.content_amount != null ? String(i.content_amount).replace('.', ',') : '', i.content_unit ?? '', i.deposit_cents ? (i.deposit_cents / 100).toFixed(2).replace('.', ',') : '', i.deposit_type ?? '']);
     }
     const blob = new Blob(['\ufeff' + toCsv(rows)], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'speisekarte.csv'; a.click();
@@ -128,7 +129,7 @@ export default function MenuEditor({ rid, canEdit, initial }: { rid: string; can
               <div key={i.id} className="card">
                 <div className="flex items-center gap-3 p-3">
                   <span className="num w-12 text-sm font-bold text-bad">{i.number}</span>
-                  <button className="min-w-0 flex-1 text-left" onClick={() => setOpen(open === i.id ? null : i.id)}><b>{i.name}</b>{!i.active && <span className="ml-2 text-xs text-muted">ausgeblendet</span>}<span className="block truncate text-sm text-muted">{i.description}</span></button>
+                  <button className="min-w-0 flex-1 text-left" onClick={() => setOpen(open === i.id ? null : i.id)}><b>{i.name}</b>{i.is_popular && <span className="ml-2 text-xs font-bold text-brand">★ Beliebt</span>}{!i.active && <span className="ml-2 text-xs text-muted">ausgeblendet</span>}<span className="block truncate text-sm text-muted">{i.description}</span></button>
                   <span className="num font-bold">{eur(i.price_cents)}</span>
                   <button onClick={() => available(i)} className={`pill min-h-8 px-3 ${i.is_available ? 'bg-ok-soft text-ok' : 'bg-bad-soft text-bad'}`}>{i.is_available ? 'Verfügbar' : 'Ausverkauft'}</button>
                 </div>
@@ -174,10 +175,18 @@ function ItemForm({ item, cats, groups, groupName, links, onPatch, onToggle, onD
       <div className="sm:col-span-2"><span className="label">Allergene</span>
         <div className="mt-1 flex flex-wrap gap-1.5">{ALLERGENS.map(a => <button key={a} className="chip min-h-8 py-0.5 text-sm" title={ALLERGEN_LABEL[a]} aria-pressed={item.allergens.includes(a)} onClick={() => onPatch({ allergens: item.allergens.includes(a) ? item.allergens.filter(x => x !== a) : [...item.allergens, a].sort() })}>{a} · {ALLERGEN_LABEL[a]}</button>)}</div></div>
       <label className="flex flex-col gap-1 sm:col-span-2"><span className="label">Zusatzstoffe (Ziffern, mit Komma)</span><input className="input" defaultValue={item.additives.join(', ')} onBlur={e => onPatch({ additives: e.target.value.split(/[,\s]+/).filter(Boolean) })} /></label>
+      <fieldset className="grid gap-3 rounded-xl border border-line p-3 sm:col-span-2 sm:grid-cols-4">
+        <legend className="px-1 text-sm font-bold">Getränke: Inhalt und Pfand <span className="font-normal text-muted">(Pflichtangaben für den Grundpreis)</span></legend>
+        <label className="flex flex-col gap-1"><span className="label">Inhalt</span><input className="input num" inputMode="decimal" placeholder="z. B. 0,33" defaultValue={item.content_amount != null ? String(item.content_amount).replace('.', ',') : ''} onBlur={e => { const v = e.target.value.trim().replace(',', '.'); const n = v === '' ? null : Number(v); if (n === null || (Number.isFinite(n) && n > 0)) onPatch({ content_amount: n, content_unit: n === null ? null : (item.content_unit ?? 'l') }); }} /></label>
+        <label className="flex flex-col gap-1"><span className="label">Einheit</span><select className="input" value={item.content_unit ?? 'l'} onChange={e => onPatch({ content_unit: e.target.value })}><option value="l">Liter</option><option value="kg">Kilogramm</option></select></label>
+        <label className="flex flex-col gap-1"><span className="label">Pfand (€)</span><input className="input num" inputMode="decimal" placeholder="0,00" defaultValue={item.deposit_cents ? (item.deposit_cents / 100).toFixed(2).replace('.', ',') : ''} onBlur={e => { const c = e.target.value.trim() === '' ? 0 : parseEuro(e.target.value); if (c !== null && c !== item.deposit_cents) onPatch({ deposit_cents: c }); }} /></label>
+        <label className="flex flex-col gap-1"><span className="label">Flasche</span><select className="input" value={item.deposit_type ?? ''} onChange={e => onPatch({ deposit_type: e.target.value || null })}><option value="">keine Angabe</option><option value="einweg">Einweg</option><option value="mehrweg">Mehrweg</option></select></label>
+      </fieldset>
       <div className="sm:col-span-2"><span className="label">Optionen bei diesem Gericht</span>
         <div className="mt-1 flex flex-wrap gap-1.5">{groups.map(g => <button key={g.id} className="chip min-h-8 py-0.5 text-sm" aria-pressed={links.some(l => l.group_id === g.id)} onClick={() => onToggle(g)}>{groupName(g)}</button>)}</div></div>
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" className="h-5 w-5" checked={item.active} onChange={e => onPatch({ active: e.target.checked })} />Im Shop sichtbar</label>
+        <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" className="h-5 w-5" checked={item.is_popular} onChange={e => onPatch({ is_popular: e.target.checked })} />Unter „Beliebt“ zeigen</label>
         <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" className="h-5 w-5" checked={!item.available_for.includes('dine_in')} onChange={e => onPatch({ available_for: e.target.checked ? ['pickup', 'delivery'] : ['pickup', 'delivery', 'dine_in'] })} />Nur zum Mitnehmen</label>
         {confirm ? <><span className="text-sm font-semibold text-bad">Wirklich löschen?</span><button className="btn btn-bad btn-sm" onClick={onDelete}>Ja, löschen</button><button className="btn btn-ghost btn-sm" onClick={() => setConfirm(false)}>Nein</button></>
           : <button className="btn btn-ghost btn-sm ml-auto" onClick={() => setConfirm(true)}><Trash2 size={14} />Gericht löschen</button>}

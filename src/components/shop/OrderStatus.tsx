@@ -10,7 +10,7 @@ const DriverMap = dynamic(() => import('./DriverMap'), { ssr: false, loading: ()
 type Status = {
   number: number; status: string; fulfillment: string; scheduled_for: string | null; promised_at: string | null; cancel_reason: string | null;
   customer_name: string | null; delivery_street: string | null; delivery_city: string | null; payment_method: string; payment_status: string;
-  delivery_fee_cents: number; total_cents: number; order_items: { number: string; name: string; quantity: number; unit_price_cents: number; modifiers: ModifierSnapshot[]; note: string | null }[];
+  delivery_fee_cents: number; deposit_cents?: number; total_cents: number; order_items: { number: string; name: string; quantity: number; unit_price_cents: number; modifiers: ModifierSnapshot[]; note: string | null }[];
   driver: { lat: number; lng: number; updated_at: string } | null;
 };
 
@@ -84,6 +84,7 @@ export default function OrderStatus({ token, restaurant: r }: { token: string; r
         {o.order_items.map((i, k) => (
           <div key={k} className="flex justify-between gap-3"><span>{i.quantity}× {i.number} {i.name}{i.modifiers.length > 0 && <span className="text-muted"> · {i.modifiers.map(m => (m.kind === 'remove' ? 'ohne ' : '') + m.option).join(', ')}</span>}</span><span className="num">{eur(i.unit_price_cents * i.quantity)}</span></div>
         ))}
+        {(o.deposit_cents ?? 0) > 0 && <div className="flex justify-between"><span>Pfand</span><span className="num">{eur(o.deposit_cents!)}</span></div>}
         {o.delivery_fee_cents > 0 && <div className="flex justify-between"><span>Liefergebühr</span><span className="num">{eur(o.delivery_fee_cents)}</span></div>}
         <div className="mt-1 flex justify-between text-base font-extrabold"><span>Gesamt · {o.payment_method === 'online' ? (o.payment_status === 'paid' ? 'online bezahlt' : 'online') : o.payment_method === 'cash' ? 'bar' : 'Karte vor Ort'}</span><span className="num">{eur(o.total_cents)}</span></div>
       </div>

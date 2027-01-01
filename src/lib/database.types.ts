@@ -366,10 +366,15 @@ export type Database = {
           allergens: string[]
           available_for: Database["public"]["Enums"]["fulfillment"][]
           category_id: string
+          content_amount: number | null
+          content_unit: string | null
+          deposit_cents: number
+          deposit_type: string | null
           description: string | null
           id: string
           image_url: string | null
           is_available: boolean
+          is_popular: boolean
           name: string
           number: string
           price_cents: number
@@ -385,10 +390,15 @@ export type Database = {
           allergens?: string[]
           available_for?: Database["public"]["Enums"]["fulfillment"][]
           category_id: string
+          content_amount?: number | null
+          content_unit?: string | null
+          deposit_cents?: number
+          deposit_type?: string | null
           description?: string | null
           id?: string
           image_url?: string | null
           is_available?: boolean
+          is_popular?: boolean
           name: string
           number: string
           price_cents: number
@@ -403,10 +413,15 @@ export type Database = {
           allergens?: string[]
           available_for?: Database["public"]["Enums"]["fulfillment"][]
           category_id?: string
+          content_amount?: number | null
+          content_unit?: string | null
+          deposit_cents?: number
+          deposit_type?: string | null
           description?: string | null
           id?: string
           image_url?: string | null
           is_available?: boolean
+          is_popular?: boolean
           name?: string
           number?: string
           price_cents?: number
@@ -642,6 +657,7 @@ export type Database = {
         Row: {
           category_name: string | null
           counts_toward_minimum: boolean
+          deposit_cents: number
           done_at: string | null
           id: string
           menu_item_id: string | null
@@ -660,6 +676,7 @@ export type Database = {
         Insert: {
           category_name?: string | null
           counts_toward_minimum?: boolean
+          deposit_cents?: number
           done_at?: string | null
           id?: string
           menu_item_id?: string | null
@@ -677,6 +694,7 @@ export type Database = {
         Update: {
           category_name?: string | null
           counts_toward_minimum?: boolean
+          deposit_cents?: number
           done_at?: string | null
           id?: string
           menu_item_id?: string | null
@@ -732,6 +750,7 @@ export type Database = {
           delivery_fee_cents: number
           delivery_street: string | null
           delivery_zip: string | null
+          deposit_cents: number
           driver_id: string | null
           fulfillment: Database["public"]["Enums"]["fulfillment"]
           id: string
@@ -773,6 +792,7 @@ export type Database = {
           delivery_fee_cents?: number
           delivery_street?: string | null
           delivery_zip?: string | null
+          deposit_cents?: number
           driver_id?: string | null
           fulfillment: Database["public"]["Enums"]["fulfillment"]
           id?: string
@@ -813,6 +833,7 @@ export type Database = {
           delivery_fee_cents?: number
           delivery_street?: string | null
           delivery_zip?: string | null
+          deposit_cents?: number
           driver_id?: string | null
           fulfillment?: Database["public"]["Enums"]["fulfillment"]
           id?: string
@@ -1106,6 +1127,7 @@ export type Database = {
           delivery_fee_cents: number
           delivery_street: string | null
           delivery_zip: string | null
+          deposit_cents: number
           driver_id: string | null
           fulfillment: Database["public"]["Enums"]["fulfillment"]
           id: string
@@ -1197,6 +1219,7 @@ export type Database = {
           delivery_fee_cents: number
           delivery_street: string | null
           delivery_zip: string | null
+          deposit_cents: number
           driver_id: string | null
           fulfillment: Database["public"]["Enums"]["fulfillment"]
           id: string

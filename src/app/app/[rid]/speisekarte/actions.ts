@@ -3,7 +3,7 @@ import { requireMember } from '@/lib/auth';
 import { parseEuro } from '@/lib/money';
 import type { Station } from '@/lib/types';
 
-/** Imports menu rows (header: number;category;name;description;price;station;allergens;additives;modifier_groups;active). Matches by number. */
+/** Imports menu rows (header: number;category;name;description;price;station;allergens;additives;modifier_groups;active;popular;content;unit;deposit;deposit_type). Matches by number. */
 export async function importMenuCsv(rid: string, rows: string[][]) {
   const { db } = await requireMember(rid, ['owner', 'manager']);
   if (rows.length < 2) return { error: 'Die Datei ist leer.' };
@@ -35,6 +35,10 @@ export async function importMenuCsv(rid: string, rows: string[][]) {
       allergens: get('allergens').split(/[\s,]+/).filter(Boolean).map(a => a.toUpperCase()),
       additives: get('additives').split(/[\s,]+/).filter(Boolean),
       active: get('active') === '' ? true : get('active') !== '0',
+      ...(col('popular') >= 0 ? { is_popular: get('popular') === '1' } : {}),
+      ...(col('content') >= 0 ? (() => { const n = Number(get('content').replace(',', '.')); const ok = get('content') !== '' && Number.isFinite(n) && n > 0; return { content_amount: ok ? n : null, content_unit: ok ? (get('unit') === 'kg' ? 'kg' : 'l') : null }; })() : {}),
+      ...(col('deposit') >= 0 ? { deposit_cents: get('deposit') ? (parseEuro(get('deposit')) ?? 0) : 0 } : {}),
+      ...(col('deposit_type') >= 0 ? { deposit_type: (['einweg', 'mehrweg'].includes(get('deposit_type').toLowerCase()) ? get('deposit_type').toLowerCase() : null) } : {}),
     };
     const existing = itemByNo.get(number.toLowerCase());
     let id = existing;

@@ -17,7 +17,7 @@ export const loadShop = cache(async (slugOrDomain: string) => {
   if (!r) return null;
   const [cats, items, groups, options, links, zones, hours, closures] = await Promise.all([
     db.from('menu_categories').select('id, name, description, station, counts_toward_minimum, sort').eq('restaurant_id', r.id).eq('active', true).order('sort'),
-    db.from('menu_items').select('id, category_id, number, name, description, price_cents, image_url, allergens, additives, station, available_for, is_available, sort').eq('restaurant_id', r.id).eq('active', true).order('sort'),
+    db.from('menu_items').select('id, category_id, number, name, description, price_cents, image_url, allergens, additives, station, available_for, is_available, sort, deposit_cents, deposit_type, content_amount, content_unit, is_popular').eq('restaurant_id', r.id).eq('active', true).order('sort'),
     db.from('modifier_groups').select('id, name, kind, min_select, max_select, free_selections, sort').eq('restaurant_id', r.id),
     db.from('modifier_options').select('id, group_id, name, price_cents, is_default, is_available, sort').eq('restaurant_id', r.id).order('sort'),
     db.from('item_modifier_groups').select('item_id, group_id, sort').eq('restaurant_id', r.id).order('sort'),
@@ -39,6 +39,7 @@ export const loadShop = cache(async (slugOrDomain: string) => {
       id: i.id, number: i.number, name: i.name, description: i.description, price_cents: i.price_cents, is_available: i.is_available,
       station: i.station ?? c.station, category_id: i.category_id, category_name: c.name, counts_toward_minimum: c.counts_toward_minimum,
       available_for: i.available_for, allergens: i.allergens, additives: i.additives, image_url: i.image_url, groups: itemGroups.get(i.id) ?? [],
+      deposit_cents: i.deposit_cents, deposit_type: (i.deposit_type as 'einweg' | 'mehrweg' | null), content_amount: i.content_amount === null ? null : Number(i.content_amount), content_unit: (i.content_unit as 'l' | 'kg' | null), is_popular: i.is_popular,
     };
   });
   return {

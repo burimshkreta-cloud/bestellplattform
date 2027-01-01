@@ -41,7 +41,7 @@ export async function createCounterOrder(raw: z.infer<typeof Input>) {
       restaurant_id: input.rid, source: input.source, fulfillment: input.fulfillment, status: 'accepted',
       promised_at: new Date(Date.now() + input.minutes * 60000).toISOString(),
       payment_method: input.payment, payment_status: input.paid ? 'paid' : 'open',
-      subtotal_cents: t.subtotal, delivery_fee_cents: t.fee, total_cents: t.total,
+      subtotal_cents: t.subtotal, delivery_fee_cents: t.fee, deposit_cents: t.deposit, total_cents: t.total,
       customer: { name: input.customer.name.trim(), phone, email: '' },
       delivery: zone ? { street: input.delivery!.street.trim(), zip: '', city: zone.name, zone_id: zone.id } : {},
       note: input.note ?? '', idempotency_key: input.idempotencyKey, created_by: user.id, items: t.lines,

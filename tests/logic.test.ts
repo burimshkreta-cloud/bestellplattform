@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { priceCart, CartError, type MenuItemFull } from '@/lib/pricing';
+import { priceCart, CartError, unitPriceLabel, drinkInfo, type MenuItemFull } from '@/lib/pricing';
 import { isOpenNow, slots, isValidSlot, windowsFor } from '@/lib/hours';
 import { normalizePhone } from '@/lib/phone';
 import { parseEuro, eur } from '@/lib/money';
@@ -8,6 +8,7 @@ const pizza: MenuItemFull = {
   id: 'p', number: '26', name: 'Margherita', description: null, price_cents: 950, is_available: true, station: 'pizza',
   category_id: 'c', category_name: 'Pizza', counts_toward_minimum: true, available_for: ['pickup', 'delivery', 'dine_in'],
   allergens: [], additives: [], image_url: null,
+  deposit_cents: 0, deposit_type: null, content_amount: null, content_unit: null, is_popular: false,
   groups: [
     { id: 'g1', name: 'Extra Zutat', kind: 'multi', min_select: 0, max_select: null, free_selections: 0,
       options: [{ id: 'o1', name: 'Salami', price_cents: 50, is_default: false, is_available: true, sort: 0 }, { id: 'o2', name: 'Mais', price_cents: 50, is_default: false, is_available: true, sort: 1 }] },
@@ -41,6 +42,19 @@ describe('pricing', () => {
     const t = priceCart(menu, [{ itemId: 'p', qty: 1, optionIds: [] }, { itemId: 'cola', qty: 2, optionIds: [] }], 'delivery', 200);
     expect(t.minimumBase).toBe(950);
     expect(t.total).toBe(950 + 540 + 200);
+  });
+  it('adds Pfand separately, outside the minimum', () => {
+    const m2 = new Map(menu); m2.set('cola', { ...cola, deposit_cents: 25, deposit_type: 'einweg' });
+    const t = priceCart(m2, [{ itemId: 'p', qty: 1, optionIds: [] }, { itemId: 'cola', qty: 2, optionIds: [] }], 'delivery', 200);
+    expect(t.subtotal).toBe(950 + 540);
+    expect(t.deposit).toBe(50);
+    expect(t.minimumBase).toBe(950);
+    expect(t.total).toBe(950 + 540 + 50 + 200);
+  });
+  it('labels unit price and deposit for drinks', () => {
+    expect(unitPriceLabel(365, 0.33, 'l')).toBe('11,06 €/Liter');
+    expect(drinkInfo({ price_cents: 365, content_amount: 0.33, content_unit: 'l', deposit_cents: 25, deposit_type: 'einweg' })).toBe('0,33 l · 11,06 €/Liter · zzgl. 0,25 € Pfand (Einweg)');
+    expect(drinkInfo({ price_cents: 340, content_amount: 0.2, content_unit: 'l', deposit_cents: 0, deposit_type: 'mehrweg' })).toBe('0,2 l · 17,00 €/Liter · Mehrweg');
   });
   it('rejects unknown options and sold-out items', () => {
     expect(() => priceCart(menu, [{ itemId: 'p', qty: 1, optionIds: ['x'] }], 'pickup')).toThrow(CartError);

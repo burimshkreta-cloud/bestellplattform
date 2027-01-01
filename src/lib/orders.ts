@@ -62,7 +62,7 @@ export async function placeOnlineOrder(input: OrderInputT) {
     throw e;
   }
   if (zone && totals.minimumBase < zone.min_order_cents) {
-    throw new OrderError(`Mindestbestellwert für ${zone.name}: ${eur(zone.min_order_cents)} ohne Getränke. Es fehlen noch ${eur(zone.min_order_cents - totals.minimumBase)}.`);
+    throw new OrderError(`Mindestbestellwert für ${zone.name}: ${eur(zone.min_order_cents)} ohne Getränke und Pfand. Es fehlen noch ${eur(zone.min_order_cents - totals.minimumBase)}.`);
   }
   const payOk = { cash: r.pay_cash, card_on_site: r.pay_card_on_site, online: r.pay_online && r.stripe_charges_enabled && !!r.stripe_account_id }[input.payment];
   if (!payOk) throw new OrderError('Diese Zahlungsart ist nicht verfügbar.');
@@ -73,7 +73,7 @@ export async function placeOnlineOrder(input: OrderInputT) {
       restaurant_id: r.id, source: 'online', fulfillment: f,
       status: input.payment === 'online' ? 'awaiting_payment' : 'received',
       scheduled_for: scheduled, payment_method: input.payment, payment_status: input.payment === 'online' ? 'pending' : 'open',
-      subtotal_cents: totals.subtotal, delivery_fee_cents: totals.fee, total_cents: totals.total,
+      subtotal_cents: totals.subtotal, delivery_fee_cents: totals.fee, deposit_cents: totals.deposit, total_cents: totals.total,
       customer: { name: input.customer.name, phone: normalizePhone(input.customer.phone), email: input.customer.email || '' },
       delivery: f === 'delivery' ? { street: input.delivery!.street, zip: input.delivery!.zip ?? '', city: zone!.name, zone_id: zone!.id } : {},
       note: input.note ?? '', idempotency_key: input.idempotencyKey, items: totals.lines,
@@ -91,6 +91,7 @@ export async function placeOnlineOrder(input: OrderInputT) {
           customer_email: input.customer.email || undefined,
           line_items: [
             ...totals.lines.map(l => ({ quantity: l.quantity, price_data: { currency: 'eur', unit_amount: l.unit_price_cents, product_data: { name: `${l.number} ${l.name}`.slice(0, 120), description: l.modifiers.map(m => (m.kind === 'remove' ? 'ohne ' : '') + m.option).join(', ').slice(0, 300) || undefined } } })),
+            ...(totals.deposit ? [{ quantity: 1, price_data: { currency: 'eur', unit_amount: totals.deposit, product_data: { name: 'Pfand' } } }] : []),
             ...(totals.fee ? [{ quantity: 1, price_data: { currency: 'eur', unit_amount: totals.fee, product_data: { name: 'Liefergebühr' } } }] : []),
           ],
           metadata: { order_id: order.id, restaurant_id: r.id },

@@ -16,3 +16,10 @@
 - Kein Service Worker / Offline-Modus: Bestellungen brauchen ohnehin Netz.
 - Fahrer-Seite: Installieren-Hinweis (Android-Prompt, iOS-Anleitung) und Wake-Lock, solange der Live-Standort geteilt wird.
 - Grenze: Im Browser stoppt GPS bei gesperrtem Bildschirm oder App-Wechsel. Echte Hintergrund-Ortung nur mit nativer App (Backlog).
+
+## 2027-01-01 – Shop nach Wettbewerbsanalyse (Nirvana Mechernich)
+- Nur Ideen übernommen, kein Code, keine Texte, keine Bilder.
+- Pfand pro Artikel (`menu_items.deposit_cents`, Einweg/Mehrweg) wird separat ausgewiesen und berechnet, zählt nicht zum Mindestbestellwert. Gespeichert in `orders.deposit_cents` und `order_items.deposit_cents`; bei Online-Zahlung eigene Stripe-Zeile „Pfand“.
+- Grundpreis (PAngV) aus `content_amount` + `content_unit` (l/kg), Anzeige „0,33 l · 11,06 €/Liter · zzgl. 0,25 € Pfand (Einweg)“.
+- `is_popular` → Rubrik „Beliebt“ oben im Shop.
+- Shop: Karten-Raster, Ein-Klick-Hinzufügen für Gerichte ohne Optionen, PLZ zuerst (nutzt `delivery_zones.zip_codes`, sonst Ortsliste), Warenkorb-Spalte am Desktop, Checkout in 3 Schritten, Hinweis „kein Widerrufsrecht für frisch zubereitete Speisen“.

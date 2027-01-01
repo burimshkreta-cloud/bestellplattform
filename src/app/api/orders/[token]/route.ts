@@ -7,7 +7,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ token: string 
   if (!/^[a-f0-9]{36}$/.test(token)) return NextResponse.json({ error: 'not found' }, { status: 404 });
   const db = supabaseAdmin();
   const { data: o } = await db.from('orders')
-    .select('id, restaurant_id, number, status, fulfillment, scheduled_for, promised_at, received_at, accepted_at, ready_at, out_for_delivery_at, completed_at, cancel_reason, customer_name, delivery_street, delivery_city, payment_method, payment_status, subtotal_cents, delivery_fee_cents, total_cents, driver_id, created_at, order_items(number, name, quantity, unit_price_cents, modifiers, note, sort)')
+    .select('id, restaurant_id, number, status, fulfillment, scheduled_for, promised_at, received_at, accepted_at, ready_at, out_for_delivery_at, completed_at, cancel_reason, customer_name, delivery_street, delivery_city, payment_method, payment_status, subtotal_cents, delivery_fee_cents, deposit_cents, total_cents, driver_id, created_at, order_items(number, name, quantity, unit_price_cents, modifiers, note, sort)')
     .eq('tracking_token', token).maybeSingle();
   if (!o) return NextResponse.json({ error: 'not found' }, { status: 404 });
   let driver: { lat: number; lng: number; updated_at: string } | null = null;

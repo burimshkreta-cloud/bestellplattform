@@ -23,13 +23,13 @@ export default async function ShopPage({ params }: { params: Promise<{ slug: str
           slug: r.slug, name: r.name, street: r.street, zip: r.zip, city: r.city, phone: r.phone, timezone: r.timezone, logo_url: r.logo_url,
           pickup_enabled: r.pickup_enabled, delivery_enabled: r.delivery_enabled, pay_cash: r.pay_cash, pay_card_on_site: r.pay_card_on_site,
           pay_online: r.pay_online && r.stripe_charges_enabled && !!r.stripe_account_id, buffer: r.last_order_buffer_minutes,
-          pickup_lead: r.pickup_minutes[0] ?? 20, delivery_lead: r.delivery_minutes[0] ?? 45,
+          pickup_lead: r.pickup_minutes[0] ?? 20, delivery_lead: r.delivery_minutes[0] ?? 45, pickup_minutes: r.pickup_minutes, delivery_minutes: r.delivery_minutes,
         }}
         unavailable={avail.ok ? null : avail.reason}
         preview={!r.setup_complete}
         categories={shop.categories.map(c => ({ id: c.id, name: c.name, description: c.description }))}
         items={shop.items}
-        zones={shop.zones.map(z => ({ id: z.id, name: z.name, min: z.min_order_cents, fee: z.fee_cents }))}
+        zones={shop.zones.map(z => ({ id: z.id, name: z.name, min: z.min_order_cents, fee: z.fee_cents, zips: z.zip_codes }))}
         hours={shop.hours}
         closures={shop.closures}
       />

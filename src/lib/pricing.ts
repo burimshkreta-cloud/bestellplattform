@@ -8,11 +8,16 @@ export type MenuItemFull = {
   id: string; number: string; name: string; description: string | null; price_cents: number; is_available: boolean;
   station: string; category_id: string; category_name: string; counts_toward_minimum: boolean;
   available_for: string[]; allergens: string[]; additives: string[]; image_url: string | null; groups: MenuGroup[];
+  /** Pfand per unit, shown and charged separately (never counts toward the minimum). */
+  deposit_cents: number; deposit_type: 'einweg' | 'mehrweg' | null;
+  /** Content for the legally required unit price (Grundpreis), e.g. 0.33 l. */
+  content_amount: number | null; content_unit: 'l' | 'kg' | null;
+  is_popular: boolean;
 };
 export type CartLine = { itemId: string; qty: number; optionIds: string[]; note?: string };
 export type PricedLine = {
   menu_item_id: string; number: string; name: string; category_name: string; counts_toward_minimum: boolean;
-  unit_price_cents: number; quantity: number; station: string; note: string | null; modifiers: ModifierSnapshot[];
+  unit_price_cents: number; deposit_cents: number; quantity: number; station: string; note: string | null; modifiers: ModifierSnapshot[];
 };
 
 export class CartError extends Error {}
@@ -47,12 +52,12 @@ export function priceLine(item: MenuItemFull, line: CartLine): PricedLine {
   const note = (line.note ?? '').trim().slice(0, 140) || null;
   return {
     menu_item_id: item.id, number: item.number, name: item.name, category_name: item.category_name,
-    counts_toward_minimum: item.counts_toward_minimum, unit_price_cents: unit, quantity: line.qty,
+    counts_toward_minimum: item.counts_toward_minimum, unit_price_cents: unit, deposit_cents: item.deposit_cents ?? 0, quantity: line.qty,
     station: item.station, note, modifiers: mods,
   };
 }
 
-export type Totals = { lines: PricedLine[]; subtotal: number; minimumBase: number; fee: number; total: number };
+export type Totals = { lines: PricedLine[]; subtotal: number; deposit: number; minimumBase: number; fee: number; total: number };
 
 export function priceCart(items: Map<string, MenuItemFull>, cart: CartLine[], fulfillment: string, feeCents = 0): Totals {
   if (!cart.length) throw new CartError('Der Warenkorb ist leer.');
@@ -65,6 +70,26 @@ export function priceCart(items: Map<string, MenuItemFull>, cart: CartLine[], fu
   });
   const subtotal = lines.reduce((s, l) => s + l.unit_price_cents * l.quantity, 0);
   const minimumBase = lines.filter(l => l.counts_toward_minimum).reduce((s, l) => s + l.unit_price_cents * l.quantity, 0);
+  const deposit = lines.reduce((s, l) => s + l.deposit_cents * l.quantity, 0);
   const fee = fulfillment === 'delivery' ? feeCents : 0;
-  return { lines, subtotal, minimumBase, fee, total: subtotal + fee };
+  return { lines, subtotal, deposit, minimumBase, fee, total: subtotal + deposit + fee };
+}
+
+/** Legally required price per litre/kilogram, e.g. "11,06 €/l". Null when no content is set. */
+export function unitPriceLabel(priceCents: number, amount: number | null, unit: 'l' | 'kg' | null) {
+  if (!amount || !unit) return null;
+  const per = priceCents / 100 / amount;
+  return `${per.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €/${unit === 'l' ? 'Liter' : 'kg'}`;
+}
+
+/** Shop line for drinks: "0,33 l · 11,06 €/Liter · zzgl. 0,25 € Pfand (Einweg)". */
+export function drinkInfo(i: Pick<MenuItemFull, 'price_cents' | 'content_amount' | 'content_unit' | 'deposit_cents' | 'deposit_type'>) {
+  const parts: string[] = [];
+  if (i.content_amount && i.content_unit) parts.push(`${i.content_amount.toLocaleString('de-DE', { maximumFractionDigits: 3 })} ${i.content_unit}`);
+  const up = unitPriceLabel(i.price_cents, i.content_amount, i.content_unit);
+  if (up) parts.push(up);
+  const type = i.deposit_type === 'einweg' ? 'Einweg' : i.deposit_type === 'mehrweg' ? 'Mehrweg' : null;
+  if (i.deposit_cents > 0) parts.push(`zzgl. ${(i.deposit_cents / 100).toLocaleString('de-DE', { minimumFractionDigits: 2 })} € Pfand${type ? ` (${type})` : ''}`);
+  else if (type) parts.push(type);
+  return parts.join(' · ') || null;
 }
