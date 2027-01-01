@@ -931,8 +931,12 @@ export type Database = {
           dine_in_enabled: boolean
           display_token: string
           email: string | null
+          facebook_url: string | null
+          google_maps_url: string | null
+          house_hours: NonNullable<Json>
           id: string
           impressum: string | null
+          instagram_url: string | null
           kitchen_lead_minutes: number
           last_order_buffer_minutes: number
           legal_name: string | null
@@ -953,9 +957,12 @@ export type Database = {
           street: string | null
           stripe_account_id: string | null
           stripe_charges_enabled: boolean
+          tagline: string | null
+          tiktok_url: string | null
           timezone: string
           trial_ends_at: string
           updated_at: string
+          website_url: string | null
           zip: string | null
         }
         ComputedFields: never
@@ -971,8 +978,12 @@ export type Database = {
           dine_in_enabled?: boolean
           display_token?: string
           email?: string | null
+          facebook_url?: string | null
+          google_maps_url?: string | null
+          house_hours?: NonNullable<Json>
           id?: string
           impressum?: string | null
+          instagram_url?: string | null
           kitchen_lead_minutes?: number
           last_order_buffer_minutes?: number
           legal_name?: string | null
@@ -993,9 +1004,12 @@ export type Database = {
           street?: string | null
           stripe_account_id?: string | null
           stripe_charges_enabled?: boolean
+          tagline?: string | null
+          tiktok_url?: string | null
           timezone?: string
           trial_ends_at?: string
           updated_at?: string
+          website_url?: string | null
           zip?: string | null
         }
         Update: {
@@ -1010,8 +1024,12 @@ export type Database = {
           dine_in_enabled?: boolean
           display_token?: string
           email?: string | null
+          facebook_url?: string | null
+          google_maps_url?: string | null
+          house_hours?: NonNullable<Json>
           id?: string
           impressum?: string | null
+          instagram_url?: string | null
           kitchen_lead_minutes?: number
           last_order_buffer_minutes?: number
           legal_name?: string | null
@@ -1032,9 +1050,12 @@ export type Database = {
           street?: string | null
           stripe_account_id?: string | null
           stripe_charges_enabled?: boolean
+          tagline?: string | null
+          tiktok_url?: string | null
           timezone?: string
           trial_ends_at?: string
           updated_at?: string
+          website_url?: string | null
           zip?: string | null
         }
         Relationships: []

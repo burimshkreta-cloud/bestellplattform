@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Search, ShoppingBag, X, Minus, Plus, Phone, MapPin, Clock, Bike, Store, Flame } from 'lucide-react';
 import { eur } from '@/lib/money';
 import { priceCart, priceLine, defaultOptionIds, drinkInfo, CartError, type MenuItemFull, type CartLine, type Totals } from '@/lib/pricing';
+import ShopFooter, { type FooterInfo } from './ShopFooter';
 import { isOpenNow, closesAt, slots, windowsFor, zoned, type HourRow, type ClosureRow } from '@/lib/hours';
 
 type R = {
@@ -32,7 +33,7 @@ function eta(list: number[] | undefined, lead: number, approx: boolean) {
 }
 const lineKey = (l: CartLine) => l.itemId + [...l.optionIds].sort().join() + (l.note ?? '');
 
-export default function Shop(props: { restaurant: R; unavailable: string | null; preview?: boolean; categories: { id: string; name: string; description: string | null }[]; items: MenuItemFull[]; zones: Zone[]; hours: HourRow[]; closures: ClosureRow[] }) {
+export default function Shop(props: { restaurant: R; footer?: FooterInfo; unavailable: string | null; preview?: boolean; categories: { id: string; name: string; description: string | null }[]; items: MenuItemFull[]; zones: Zone[]; hours: HourRow[]; closures: ClosureRow[] }) {
   const { restaurant: r, items, zones, hours, closures } = props;
   const router = useRouter();
   const key = `shop:${r.slug}`;
@@ -97,7 +98,7 @@ export default function Shop(props: { restaurant: R; unavailable: string | null;
   const card = (i: MenuItemFull) => <ItemCard key={i.id} item={i} qty={qtyOf(i.id)} onOpen={() => setOpenItem(i)} onBump={d => bump(i, d)} />;
 
   return (
-    <div className="min-h-full pb-32 lg:pb-10">
+    <div id="top" className={`min-h-full ${count > 0 ? "pb-24" : ""} lg:pb-0`}>
       <div className="border-b border-line bg-surface text-sm">
         <div className="gutter mx-auto flex max-w-6xl items-center gap-3 py-2">
           <Clock size={15} className="shrink-0 text-muted" />
@@ -169,10 +170,6 @@ export default function Shop(props: { restaurant: R; unavailable: string | null;
               </section>
             );
           })}
-          <footer className="border-t border-line pt-6 text-sm text-muted">
-            <p>Allergene und Zusatzstoffe stehen beim Gericht. Bitte teilen Sie uns Allergien oder Unverträglichkeiten im Hinweisfeld mit. Alle Preise inkl. MwSt., Pfand wird gesondert berechnet.</p>
-            <p className="mt-2 flex gap-4"><a className="underline" href={`/s/${r.slug}/impressum`}>Impressum</a><a className="underline" href={`/s/${r.slug}/datenschutz`}>Datenschutz</a></p>
-          </footer>
         </main>
 
         <aside className="hidden lg:block">
@@ -187,6 +184,8 @@ export default function Shop(props: { restaurant: R; unavailable: string | null;
           </div>
         </aside>
       </div>
+
+      {props.footer && <ShopFooter r={props.footer} hours={hours} />}
 
       {count > 0 && !checkout && !openItem && (
         <div className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-bg via-bg/90 to-transparent px-4 pt-6 lg:hidden" style={{ paddingBottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' }}>
@@ -224,6 +223,7 @@ function ModeButton({ active, onClick, icon, title, sub }: { active: boolean; on
 function ZoneFinder({ zones, s, set, zone }: { zones: Zone[]; s: Saved; set: (x: Partial<Saved>) => void; zone?: Zone }) {
   const hasZips = zones.some(z => z.zips?.length);
   const [list, setList] = useState(!hasZips);
+  const [town, setTown] = useState<string | null>(null);
   const plz = s.zip.replace(/\D/g, '');
   const matches = plz.length === 5 ? zones.filter(z => z.zips?.includes(plz)) : [];
   const matchIds = matches.map(m => m.id).join();
@@ -234,23 +234,31 @@ function ZoneFinder({ zones, s, set, zone }: { zones: Zone[]; s: Saved; set: (x:
     else if (ids.length !== 1 && s.zoneId && !ids.includes(s.zoneId)) set({ zoneId: '' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [matchIds, list, s.zoneId]);
-  const choices = list ? zones : matches;
+  // Name the town when we do not deliver there ("Nach 50667 Köln liefern wir leider nicht")
+  useEffect(() => {
+    setTown(null);
+    if (plz.length !== 5 || matchIds || list) return;
+    const c = new AbortController();
+    fetch(`/api/plz/${plz}`, { signal: c.signal }).then(r => r.json()).then(d => setTown(d.names?.[0] ?? null)).catch(() => {});
+    return () => c.abort();
+  }, [plz, matchIds, list]);
   return (
     <div className="mt-3 flex flex-col gap-2 sm:max-w-xl">
-      {hasZips && !list && (
-        <div className="flex items-center gap-3">
-          <input className="input w-36 num" inputMode="numeric" autoComplete="postal-code" maxLength={5} placeholder="Postleitzahl" value={s.zip} onChange={e => set({ zip: e.target.value.replace(/\D/g, '').slice(0, 5) })} aria-label="Postleitzahl" />
-          <span className="text-sm text-muted">Mit Ihrer Postleitzahl sehen Sie Mindestbestellwert und Liefergebühr.</span>
+      {!list && (
+        <div className="flex flex-wrap items-center gap-3">
+          <input className="input num w-40 text-lg" inputMode="numeric" autoComplete="postal-code" maxLength={5} placeholder="Postleitzahl" value={s.zip} onChange={e => set({ zip: e.target.value.replace(/\D/g, '').slice(0, 5) })} aria-label="Postleitzahl" />
+          {!zone && <span className="min-w-48 flex-1 text-sm text-muted">Mit Ihrer Postleitzahl sehen Sie Mindestwert und Lieferkosten.</span>}
+          {zone && <span className="min-w-48 flex-1 font-bold">{zone.name}: ab {eur(zone.min)}, Lieferung {zone.fee ? eur(zone.fee) : 'kostenlos'}</span>}
         </div>
       )}
       {(list || matches.length > 1) && (
         <select className="input" value={s.zoneId} onChange={e => set({ zoneId: e.target.value })} aria-label="Lieferort">
-          <option value="">{list ? 'Wohin liefern wir? Ort wählen …' : 'Welcher Ort genau?'}</option>
-          {choices.map(z => <option key={z.id} value={z.id}>{z.name} · ab {eur(z.min)}</option>)}
+          <option value="">{list ? 'Wohin liefern wir? Ort wählen …' : `Welcher Ort in ${plz}?`}</option>
+          {(list ? zones : matches).map(z => <option key={z.id} value={z.id}>{z.name}: ab {eur(z.min)}, Lieferung {z.fee ? eur(z.fee) : 'kostenlos'}</option>)}
         </select>
       )}
-      {plz.length === 5 && !matches.length && !list && <p className="text-sm font-semibold text-bad">Nach {plz} liefern wir leider nicht. Abholung ist möglich.</p>}
-      {zone && <p className="rounded-xl bg-ok-soft px-3 py-2 text-sm font-semibold text-ok">Lieferung nach {zone.name}: Mindestbestellwert {eur(zone.min)} (ohne Getränke) · Liefergebühr {zone.fee ? eur(zone.fee) : 'kostenlos'}</p>}
+      {list && zone && <p className="font-bold">{zone.name}: ab {eur(zone.min)}, Lieferung {zone.fee ? eur(zone.fee) : 'kostenlos'}</p>}
+      {plz.length === 5 && !matches.length && !list && <p className="text-sm font-semibold text-bad">Nach {plz}{town ? ` ${town}` : ''} liefern wir leider nicht. Abholung ist möglich.</p>}
       {hasZips && <button className="self-start text-sm text-muted underline" onClick={() => setList(v => !v)}>{list ? 'Mit Postleitzahl suchen' : 'Ort aus der Liste wählen'}</button>}
     </div>
   );

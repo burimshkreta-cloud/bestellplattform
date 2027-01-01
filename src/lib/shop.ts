@@ -4,7 +4,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import type { MenuItemFull, MenuGroup } from '@/lib/pricing';
 
 /** Public fields of a restaurant that the shop may show. */
-export const PUBLIC_RESTAURANT_FIELDS = 'id, slug, name, street, zip, city, phone, email, timezone, logo_url, brand_color, impressum, privacy, accepting_orders, pause_until, pause_reason, pickup_enabled, delivery_enabled, dine_in_enabled, pay_cash, pay_card_on_site, pay_online, stripe_charges_enabled, stripe_account_id, status, trial_ends_at, last_order_buffer_minutes, pickup_minutes, delivery_minutes, setup_complete' as const;
+export const PUBLIC_RESTAURANT_FIELDS = 'id, slug, name, legal_name, street, zip, city, phone, email, timezone, logo_url, brand_color, impressum, privacy, tagline, website_url, instagram_url, facebook_url, tiktok_url, google_maps_url, house_hours, accepting_orders, pause_until, pause_reason, pickup_enabled, delivery_enabled, dine_in_enabled, pay_cash, pay_card_on_site, pay_online, stripe_charges_enabled, stripe_account_id, status, trial_ends_at, last_order_buffer_minutes, pickup_minutes, delivery_minutes, setup_complete' as const;
 
 export type ShopData = Awaited<ReturnType<typeof loadShop>>;
 

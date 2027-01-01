@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { ExternalLink, Copy } from 'lucide-react';
+import { ExternalLink, Copy, Plus, Trash2 } from 'lucide-react';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import type { Restaurant } from '@/lib/types';
 
@@ -25,6 +25,19 @@ export default function Settings({ r, isOwner, shopUrl, qrSvg, monitorUrl, priva
   const nums = (k: 'pickup_minutes' | 'delivery_minutes', label: string) => (
     <label className="flex flex-col gap-1"><span className="label">{label}</span><input className="input num" defaultValue={v[k].join(', ')} onBlur={e => { const a = e.target.value.split(/[,\s]+/).map(Number).filter(n => n > 0 && n < 240).slice(0, 4); if (a.length) save({ [k]: a } as Partial<Restaurant>); }} /></label>
   );
+  /** Link fields: adds https:// and rejects anything that is not a web address. */
+  const link = (k: 'website_url' | 'instagram_url' | 'facebook_url' | 'tiktok_url' | 'google_maps_url', label: string, placeholder: string) => (
+    <label className="flex flex-col gap-1"><span className="label">{label}</span>
+      <input className="input" inputMode="url" placeholder={placeholder} defaultValue={v[k] ?? ''} onBlur={e => {
+        let u = e.target.value.trim();
+        if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u;
+        if (u) { try { const x = new URL(u); if (!/^https?:$/.test(x.protocol) || !x.hostname.includes('.')) throw 0; } catch { return say(false, 'Bitte eine gültige Web-Adresse eingeben.'); } }
+        e.target.value = u;
+        if (u !== (v[k] ?? '')) save({ [k]: u || null } as Partial<Restaurant>);
+      }} /></label>
+  );
+  const [hh, setHh] = useState<{ days: string; time: string }[]>(() => Array.isArray(r.house_hours) ? (r.house_hours as { days: string; time: string }[]) : []);
+  const saveHh = (rows: { days: string; time: string }[]) => { setHh(rows); save({ house_hours: rows.filter(x => x.days.trim() || x.time.trim()).map(x => ({ days: x.days.trim().slice(0, 40), time: x.time.trim().slice(0, 40) })) }); };
   async function upload(file: File) {
     const ext = file.name.split('.').pop()?.toLowerCase() || 'png';
     const path = `${r.id}/logo-${Date.now()}.${ext}`;
@@ -66,6 +79,33 @@ export default function Settings({ r, isOwner, shopUrl, qrSvg, monitorUrl, priva
           {v.logo_url && <img src={v.logo_url} alt="Logo" className="h-14 w-14 rounded-xl object-cover" />}
           <label className="btn btn-ghost btn-sm cursor-pointer">Logo hochladen<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="hidden" onChange={e => e.target.files?.[0] && upload(e.target.files[0])} /></label>
           {v.logo_url && <button className="btn btn-ghost btn-sm" onClick={() => save({ logo_url: null })}>Entfernen</button>}
+        </div>
+      </section>
+
+      <section className="card grid gap-3 p-4 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <h2 className="font-display text-xl font-extrabold">Shop-Fußzeile & Social Media</h2>
+          <p className="text-sm text-muted">Erscheint unten im Online-Shop. Logo, Adresse und Telefon kommen aus „Restaurant“, die Online-Zeiten aus „Zeiten“.</p>
+        </div>
+        {text('tagline', 'Kurzbeschreibung', { full: true, placeholder: 'z. B. Türkische Küche, seit 2019 in Mechernich.' })}
+        {link('website_url', 'Website des Restaurants', 'www.ihr-restaurant.de')}
+        {link('google_maps_url', 'Google Maps (leer = Adresse)', 'maps.app.goo.gl/…')}
+        {link('instagram_url', 'Instagram', 'instagram.com/ihr_restaurant')}
+        {link('facebook_url', 'Facebook', 'facebook.com/ihr.restaurant')}
+        {link('tiktok_url', 'TikTok', 'tiktok.com/@ihr_restaurant')}
+        <div className="sm:col-span-2">
+          <span className="label">Öffnungszeiten des Restaurants (vor Ort)</span>
+          <p className="text-xs text-muted">Nur zur Anzeige. Die Zeiten für Online-Bestellungen stellen Sie unter „Zeiten“ ein.</p>
+          <div className="mt-2 flex flex-col gap-2">
+            {hh.map((row, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <input className="input flex-1" placeholder="Montag – Donnerstag" defaultValue={row.days} onBlur={e => e.target.value !== row.days && saveHh(hh.map((x, j) => j === i ? { ...x, days: e.target.value } : x))} aria-label="Tage" />
+                <input className="input num w-40" placeholder="10:00 – 22:00" defaultValue={row.time} onBlur={e => e.target.value !== row.time && saveHh(hh.map((x, j) => j === i ? { ...x, time: e.target.value } : x))} aria-label="Uhrzeit" />
+                <button className="btn btn-ghost btn-sm" aria-label="Zeile löschen" onClick={() => saveHh(hh.filter((_, j) => j !== i))}><Trash2 size={14} /></button>
+              </div>
+            ))}
+            <button className="btn btn-ghost btn-sm self-start" onClick={() => setHh([...hh, { days: '', time: '' }])}><Plus size={14} />Zeile hinzufügen</button>
+          </div>
         </div>
       </section>
 

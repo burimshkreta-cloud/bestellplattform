@@ -23,3 +23,8 @@
 - Grundpreis (PAngV) aus `content_amount` + `content_unit` (l/kg), Anzeige „0,33 l · 11,06 €/Liter · zzgl. 0,25 € Pfand (Einweg)“.
 - `is_popular` → Rubrik „Beliebt“ oben im Shop.
 - Shop: Karten-Raster, Ein-Klick-Hinzufügen für Gerichte ohne Optionen, PLZ zuerst (nutzt `delivery_zones.zip_codes`, sonst Ortsliste), Warenkorb-Spalte am Desktop, Checkout in 3 Schritten, Hinweis „kein Widerrufsrecht für frisch zubereitete Speisen“.
+
+## 2027-01-01 – PLZ-Suche und Shop-Fußzeile
+- PLZ-Feld zuerst: Treffer über `delivery_zones.zip_codes`; bei mehreren Orten Auswahl, Ergebnis „Kommern: ab 25,00 €, Lieferung 2,00 €“. Ohne PLZ-Daten: Ortsliste. Ortsname bei Nicht-Treffer über OpenPLZ API (`/api/plz/[code]`, nur Anzeige).
+- PLZ für die Bodrum-Zonen nach Gemeinde gesetzt (Mechernich 53894, Zülpich 53909, Euskirchen 53881) – vom Inhaber prüfen lassen.
+- Fußzeile: Logo, Kurzbeschreibung, Kontakt, Restaurant-Zeiten (`house_hours`, nur Anzeige) + Online-Zeiten aus `opening_hours`, Links, Social Media, Zahlungsarten. Bearbeitbar unter Einstellungen → Shop-Fußzeile. Keine Marken-Logos, nur Text.
