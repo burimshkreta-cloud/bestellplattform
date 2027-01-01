@@ -1,3 +1,5 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
 import { Phone, MapPin, Mail, Camera, ThumbsUp, Music2, Globe } from 'lucide-react';
 import type { HourRow } from '@/lib/hours';
 
@@ -8,6 +10,23 @@ export type FooterInfo = {
   house_hours: { days: string; time: string }[];
   pay_cash: boolean; pay_card_on_site: boolean; pay_online: boolean; pickup_enabled: boolean; delivery_enabled: boolean;
 };
+
+/** Official marks, dropped into /public/brands by the operator (see README there). Missing file → text only. */
+const BRAND_FILES: Record<string, string> = {
+  Visa: '/brands/visa.svg', Mastercard: '/brands/mastercard.svg', 'Apple Pay': '/brands/apple-pay.svg', 'Google Pay': '/brands/google-pay.svg',
+  Instagram: '/brands/instagram.svg', Facebook: '/brands/facebook.svg', TikTok: '/brands/tiktok.svg',
+};
+
+/** Shows the brand file if it exists, otherwise the fallback. */
+function BrandMark({ name, className, fallback }: { name: string; className: string; fallback: React.ReactNode }) {
+  const [failed, setFailed] = useState(false);
+  const ref = useRef<HTMLImageElement>(null);
+  // The server-rendered <img> may fail before React attaches onError, so check once after mount too.
+  useEffect(() => { const i = ref.current; if (i && i.complete && i.naturalWidth === 0) setFailed(true); }, []);
+  const src = BRAND_FILES[name];
+  if (!src || failed) return <>{fallback}</>;
+  return <img ref={ref} src={src} alt={name} className={className} onError={() => setFailed(true)} />;
+}
 
 const DAY = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -86,12 +105,16 @@ export default function ShopFooter({ r, hours }: { r: FooterInfo; hours: HourRow
       <div className="gutter mx-auto flex max-w-6xl flex-col items-center gap-6 border-t border-line py-8 text-center">
         <div className="flex flex-wrap justify-center gap-3">
           {r.phone && <a href={`tel:${r.phone.replace(/[^\d+]/g, '')}`} className="btn btn-brand"><Phone size={16} /><span className="num">{r.phone}</span></a>}
-          {social.map(s => <a key={s.label} href={s.href} target="_blank" rel="noopener" className="btn btn-ghost uppercase tracking-wide">{s.icon}{s.label}</a>)}
+          {social.map(s => <a key={s.label} href={s.href} target="_blank" rel="noopener" className="btn btn-ghost uppercase tracking-wide"><BrandMark name={s.label} className="h-5 w-5 object-contain" fallback={s.icon} />{s.label}</a>)}
         </div>
         {pay.length > 0 && (
           <div>
             <h3 className="font-display text-lg font-extrabold">Zahlungsarten</h3>
-            <ul className="mt-3 flex flex-wrap justify-center gap-2">{pay.map(p => <li key={p} className="rounded-lg border border-line bg-bg px-3 py-1.5 text-sm font-bold">{p}</li>)}</ul>
+            <ul className="mt-3 flex flex-wrap justify-center gap-2">{pay.map(p => (
+              <li key={p} className="flex h-10 items-center rounded-lg border border-line bg-white px-3 text-sm font-bold text-[#111]">
+                <BrandMark name={p} className="h-6 w-auto max-w-20 object-contain" fallback={p} />
+              </li>
+            ))}</ul>
           </div>
         )}
         <p className="flex flex-wrap justify-center gap-5 text-sm"><a className="underline" href={`/s/${r.slug}/impressum`}>Impressum</a><a className="underline" href={`/s/${r.slug}/datenschutz`}>Datenschutz</a></p>
